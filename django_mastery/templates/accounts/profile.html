@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }}-এর প্রোফাইল{% endblock %}
+
+{% block content %}
+<h1>{{ user.username }}-এর প্রোফাইল</h1>
+<p class="meta">ইমেইল: {{ user.email }} | যোগ দিয়েছে: {{ user.date_joined|date:"d M Y" }}</p>
+
+{# user.profile — OneToOne related_name; signal-এ অটো তৈরি হওয়ায় সবসময় আছে #}
+{% if user.profile.avatar %}
+    <img src="{{ user.profile.avatar.url }}" alt="avatar" class="avatar">
+{% endif %}
+
+<h3>প্রোফাইল এডিট</h3>
+{# instance-বাঁধা ModelForm → সাবমিট করলে বিদ্যমান row আপডেট হয় #}
+<form method="post" enctype="multipart/form-data" class="stacked-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">সেভ</button>
+</form>
+
+<h3>আমার পোস্ট ({{ my_posts|length }})</h3>
+{# my_posts = request.user.posts.all() — reverse FK (related_name="posts") #}
+<ul>
+    {% for post in my_posts %}
+        <li>
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            {# get_status_display: choices ফিল্ডের মানুষ-পঠনযোগ্য মান ("খসড়া"/"প্রকাশিত") #}
+            <span class="tag">{{ post.get_status_display }}</span>
+        </li>
+    {% empty %}
+        <li>এখনো কোনো পোস্ট লেখেননি। <a href="{% url 'blog:post_create' %}">প্রথম পোস্ট লিখুন</a></li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% comment %}
+inclusion_tag-এর টেমপ্লেট — show_latest_posts ট্যাগ যে dict ফেরত দেয়,
+সেটাই এখানে context (latest_posts)।
+{% endcomment %}
+<ul class="latest">
+    {% for post in latest_posts %}
+        <li><a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            <small>— {{ post.created_at|date:"d M" }}</small></li>
+    {% empty %}
+        <li>কোনো পোস্ট নেই</li>
+    {% endfor %}
+</ul>

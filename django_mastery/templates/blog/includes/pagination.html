@@ -1,0 +1,18 @@
+{% comment %}
+পেজিনেশন অংশ — Paginator/CBV paginate_by যেটাই হোক, context-এ page_obj থাকলেই চলে।
+include করার সময় প্যারেন্টের সব ভেরিয়েবল (query ইত্যাদি) পাওয়া যায়।
+{% endcomment %}
+{% if page_obj.has_other_pages %}   {# এক পৃষ্ঠার বেশি হলে তবেই নেভিগেশন #}
+<nav class="pagination">
+    {% if page_obj.has_previous %}
+        {# query string ধরে রাখি — সার্চ করে পেজ বদলালেও q হারাবে না #}
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}">← আগের</a>
+    {% endif %}
+
+    <span>পৃষ্ঠা {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}">পরের →</a>
+    {% endif %}
+</nav>
+{% endif %}

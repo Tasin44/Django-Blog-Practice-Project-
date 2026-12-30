@@ -1,0 +1,60 @@
+{% extends "base.html" %}   {# প্যারেন্ট লেআউট — প্রথম লাইনেই extends #}
+{% load blog_extras %}      {# আমাদের কাস্টম ট্যাগ/ফিল্টার লোড #}
+
+{% block title %}সব পোস্ট — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<h1>সাম্প্রতিক পোস্ট</h1>
+
+{# সার্চ ফর্ম: method=get → ডেটা URL query string-এ যায় (?q=...) #}
+<form method="get" class="search-form">
+    {# value-তে আগের সার্চ শব্দ ধরে রাখি — ভিউ context থেকে query এসেছে #}
+    <input type="text" name="q" value="{{ query }}" placeholder="পোস্ট খুঁজুন..." class="input">
+    <button type="submit" class="btn">খুঁজুন</button>
+</form>
+
+{# ক্যাটাগরি ফিল্টার লিংক — GET প্যারামিটার হিসেবে category slug #}
+<div class="chips">
+    <a href="{% url 'blog:post_list' %}" class="chip {% if not active_category %}active{% endif %}">সব</a>
+    {% for cat in categories %}
+        <a href="?category={{ cat.slug }}" class="chip {% if active_category == cat.slug %}active{% endif %}">
+            {{ cat.name }}
+        </a>
+    {% endfor %}
+</div>
+
+{# page_obj: Paginator-এর পেজ অবজেক্ট। .object_list-এ ঐ পেজের পোস্ট #}
+{% for post in page_obj %}
+    <article class="card">
+        <h2>
+            {# get_absolute_url মডেল মেথড — টেমপ্লেটে আর্গুমেন্ট ছাড়া কল হয় #}
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        </h2>
+        <p class="meta">
+            {# FK নেভিগেশন: post.author.username — select_related করায় বাড়তি কুয়েরি নেই #}
+            ✍️ {{ post.author.username }}
+            {% if post.category %} | 📁 {{ post.category.name }}{% endif %}
+            {# date ফিল্টার: DateTimeField → ফরম্যাট করা তারিখ #}
+            | 📅 {{ post.created_at|date:"d M, Y" }}
+            {# আমাদের কাস্টম ফিল্টার: {{ value|reading_time }} #}
+            | ⏱️ {{ post.body|reading_time }} মিনিট পড়া
+        </p>
+        {# truncatewords ফিল্টার: প্রথম ৪০ শব্দ + "…" #}
+        <p>{{ post.body|truncatewords:40 }}</p>
+        {# M2M নেভিগেশন: post.tags.all — prefetch করলে দ্রুত #}
+        {% for tag in post.tags.all %}
+            <span class="tag">#{{ tag.name }}</span>
+        {% endfor %}
+    </article>
+{% empty %}
+    {# for-এর empty ব্লক: তালিকা খালি হলে এটা দেখায় #}
+    <p class="empty">কোনো পোস্ট পাওয়া যায়নি।{% if query %} অন্য শব্দ দিয়ে খুঁজে দেখুন।{% endif %}</p>
+{% endfor %}
+
+{# ছোট অংশ আলাদা ফাইলে — include দিয়ে জোড়া লাগানো (কোড পুনর্ব্যবহার) #}
+{% include "blog/includes/pagination.html" %}
+
+<h3>সর্বশেষ পোস্ট (কাস্টম inclusion tag)</h3>
+{# show_latest_posts নিজেই ডেটা এনে ছোট টেমপ্লেট রেন্ডার করে বসিয়ে দেয় #}
+{% show_latest_posts 3 %}
+{% endblock %}

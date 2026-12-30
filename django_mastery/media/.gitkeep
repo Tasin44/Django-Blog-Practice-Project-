@@ -1,0 +1,2 @@
+# MEDIA_ROOT — ইউজারের আপলোড (covers/, avatars/) এখানে সেভ হবে।
+# ফোল্ডারটা git-এ রাখতে .gitkeep; ভেতরের ফাইল .gitignore-এ বাদ।

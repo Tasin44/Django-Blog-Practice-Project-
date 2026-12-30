@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}ডিলিট নিশ্চিত করুন{% endblock %}
+
+{% block content %}
+{# DeleteView: GET → এই কনফার্ম পেজ; POST → আসলেই মুছে ফেলে। #}
+{# তাই ভুল করে লিংকে ক্লিক করলেও ডেটা মুছে যায় না। #}
+<h1>"{{ object.title }}" মুছে ফেলবেন?</h1>
+<p>এই কাজ ফেরানো যাবে না।</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn danger">হ্যাঁ, মুছে ফেলুন</button>
+    {# বাতিল → পোস্টের পেজে ফেরত (get_absolute_url) #}
+    <a class="btn" href="{{ object.get_absolute_url }}">না, থাক</a>
+</form>
+{% endblock %}

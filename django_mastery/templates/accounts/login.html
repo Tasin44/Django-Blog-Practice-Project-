@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}লগইন{% endblock %}
+
+{% block content %}
+<h1>লগইন</h1>
+{# বিল্ট-ইন LoginView এই টেমপ্লেট খোঁজে; form নামে AuthenticationForm পাঠায়। #}
+{# POST সফল হলে authenticate() → login() → settings.LOGIN_REDIRECT_URL-এ redirect #}
+<form method="post" class="stacked-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}   {# "ইউজারনেম/পাসওয়ার্ড ভুল" এখানে দেখায় #}
+    {{ form.as_p }}               {# username + password ইনপুট #}
+    {# LoginView ?next=/some/page পেলে সফল লগইনের পর সেখানে ফেরত পাঠায় — #}
+    {# @login_required যে পেজ থেকে পাঠিয়েছিল, সেটাই next-এ থাকে #}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn">লগইন</button>
+</form>
+<p>অ্যাকাউন্ট নেই? <a href="{% url 'accounts:register' %}">রেজিস্টার করুন</a></p>
+<p class="meta">ডেমো: admin / Admin1234! অথবা rahim / Test1234! (seed_data চালানোর পর)</p>
+{% endblock %}

@@ -1,0 +1,3 @@
+# প্রজেক্টের ডিপেন্ডেন্সি — pip install -r requirements.txt
+Django>=5.2          # মূল ফ্রেমওয়ার্ক
+Pillow>=10.0         # ImageField (ছবি আপলোড) ব্যবহারের জন্য বাধ্যতামূলক

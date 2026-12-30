@@ -1,0 +1,59 @@
+{% comment %}
+base.html — পুরো সাইটের কঙ্কাল (Template Inheritance-এর প্যারেন্ট)।
+সব পেজ {% extends "base.html" %} করে নিচের block গুলো ভরাট করে।
+{% endcomment %}
+{% load static %}  {# static ট্যাগ লোড — {% static %} দিয়ে CSS/JS পাথ বানাতে #}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {# block: সন্তান টেমপ্লেট চাইলে ওভাররাইড করবে, নাহলে এই ডিফল্ট থাকবে #}
+    <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+    {# SITE_NAME আসে আমাদের context processor থেকে — কোনো ভিউতে পাঠাইনি! #}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        {# url ট্যাগ: named URL → আসল পাথ। হার্ডকোড "/" লিখলে রুট বদলালে ভাঙত #}
+        <a class="brand" href="{% url 'blog:post_list' %}">📝 {{ SITE_NAME }}</a>
+        <div class="nav-links">
+            <a href="{% url 'blog:post_list' %}">সব পোস্ট</a>
+            <a href="{% url 'blog:about' %}">পরিচিতি</a>
+            {# user ভেরিয়েবল auth context processor দেয় — সব টেমপ্লেটে ফ্রি #}
+            {% if user.is_authenticated %}
+                <a href="{% url 'blog:post_create' %}">✍️ নতুন পোস্ট</a>
+                <a href="{% url 'accounts:profile' %}">{{ user.username }}</a>
+                {# LogoutView POST ছাড়া কাজ করে না → লিংক না, ছোট ফর্ম+বাটন #}
+                <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="link-btn">লগআউট</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">লগইন</a>
+                <a href="{% url 'accounts:register' %}">রেজিস্টার</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {# flash messages: ভিউতে messages.success(...) → পরের রিকোয়েস্টে এখানে দেখায়, তারপর উধাও #}
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                {# message.tags = success/error/warning... → CSS ক্লাস হিসেবে #}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="container">
+        {# মূল কনটেন্ট ব্লক — প্রতিটি পেজ এটাই ভরাট করে #}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        {# CURRENT_YEAR-ও context processor থেকে; date ফিল্টার দিয়েও করা যেত #}
+        © {{ CURRENT_YEAR }} {{ SITE_NAME }} — Django শেখার প্রজেক্ট
+    </footer>
+</body>
+</html>

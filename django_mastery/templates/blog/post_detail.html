@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load blog_extras %}
+
+{% block title %}{{ post.title }} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<article class="card">
+    <h1>{{ post.title }}</h1>
+    <p class="meta">
+        ✍️ {{ post.author.username }}
+        {% if post.category %} | 📁 {{ post.category.name }}{% endif %}
+        | 📅 {{ post.created_at|date:"d M, Y H:i" }}
+        | 👁️ {{ post.views_count }} বার দেখা হয়েছে   {# F() দিয়ে অ্যাটমিক বাড়ে #}
+        | ⏱️ {{ post.body|reading_time }} মিনিট
+    </p>
+
+    {# ImageField: .url দিলে MEDIA_URL সহ পাথ; ছবি না থাকলে শর্তে আটকাই #}
+    {% if post.cover %}
+        <img src="{{ post.cover.url }}" alt="{{ post.title }}" class="cover">
+    {% endif %}
+
+    {# linebreaks ফিল্টার: টেক্সটের newline → <p>/<br>। #}
+    {# অটো-এস্কেপিং চালু থাকায় ইউজারের লেখা HTML ইনজেক্ট করতে পারে না (XSS সুরক্ষা) #}
+    <div class="body">{{ post.body|linebreaks }}</div>
+
+    {% for tag in post.tags.all %}
+        <span class="tag">#{{ tag.name }}</span>
+    {% endfor %}
+
+    {# object-level permission টেমপ্লেটে: শুধু লেখক এডিট/ডিলিট বাটন দেখবে #}
+    {% if user == post.author %}
+        <div class="actions">
+            <a class="btn" href="{% url 'blog:post_update' post.slug %}">এডিট</a>
+            <a class="btn danger" href="{% url 'blog:post_delete' post.slug %}">ডিলিট</a>
+        </div>
+    {% endif %}
+</article>
+
+<section>
+    {# comments: get_context_data-তে যোগ করা QuerySet (related_name ব্যবহার) #}
+    <h3>মন্তব্য ({{ comments|length }})</h3>
+    {% for comment in comments %}
+        <div class="comment">
+            <strong>{{ comment.author.username }}</strong>
+            <small>{{ comment.created_at|date:"d M Y, H:i" }}</small>
+            <p>{{ comment.body|linebreaksbr }}</p>
+        </div>
+    {% empty %}
+        <p class="empty">এখনো কোনো মন্তব্য নেই।</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        {# কমেন্ট ফর্ম — POST যাবে comment_add ভিউতে; csrf_token বাধ্যতামূলক #}
+        <form method="post" action="{% url 'blog:comment_add' post.slug %}">
+            {% csrf_token %}
+            {{ comment_form.as_p }}   {# ModelForm অটো HTML ইনপুট বানায় #}
+            <button type="submit" class="btn">মন্তব্য করুন</button>
+        </form>
+    {% else %}
+        <p>মন্তব্য করতে <a href="{% url 'accounts:login' %}">লগইন</a> করুন।</p>
+    {% endif %}
+</section>
+{% endblock %}

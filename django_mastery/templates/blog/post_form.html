@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_heading }} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+{# একই টেমপ্লেট CreateView ও UpdateView দুটোতেই চলে — #}
+{# CreateView-তে form.instance খালি, UpdateView-তে ভরাট অবজেক্ট #}
+<h1>{{ page_heading }}</h1>
+
+{# enctype="multipart/form-data" — কভার ছবি আপলোডের জন্য বাধ্যতামূলক, #}
+{# না দিলে request.FILES খালি আসবে! #}
+<form method="post" enctype="multipart/form-data" class="stacked-form">
+    {% csrf_token %}   {# CSRF টোকেন ছাড়া CsrfViewMiddleware POST বাতিল করে (403) #}
+
+    {{ form.non_field_errors }}  {# clean() থেকে আসা সাধারণ এরর #}
+
+    {# প্রতিটি ফিল্ড আলাদা রেন্ডার — লেবেল/ইনপুট/এরর নিজে সাজানো যায় #}
+    {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}          {# <label for="..."> #}
+            {{ field }}                    {# ইনপুট (widget অনুযায়ী) #}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}             {# clean_<field>() এর এরর এখানে #}
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">সেভ করুন</button>
+</form>
+{% endblock %}

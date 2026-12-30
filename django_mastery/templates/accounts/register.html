@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}রেজিস্টার{% endblock %}
+
+{% block content %}
+<h1>নতুন অ্যাকাউন্ট</h1>
+{# RegisterForm = UserCreationForm + email; পাসওয়ার্ড-শক্তি/মিল যাচাই বিল্ট-ইন #}
+<form method="post" class="stacked-form">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+            {# help_text-এ Django কিছু নিরাপদ HTML (তালিকা) দেয়, তাই |safe #}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button type="submit" class="btn">অ্যাকাউন্ট খুলুন</button>
+</form>
+{% endblock %}

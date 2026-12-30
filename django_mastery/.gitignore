@@ -1,0 +1,8 @@
+# Python/Django-র সাধারণ ignore তালিকা
+venv/
+__pycache__/
+*.pyc
+db.sqlite3          # লোকাল ডেটাবেজ git-এ যায় না
+media/              # ইউজার আপলোড git-এ যায় না
+staticfiles/        # collectstatic-এর আউটপুট
+.env                # সিক্রেট কখনো git-এ না!
