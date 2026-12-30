@@ -1,0 +1,113 @@
+
+Traditional Django (HTML Template + Form): 
+
+ব্-রাউজারের HTML <form> শুধু GET এবং POST পাঠাতে পারে। তাই এখানে Create, Update, Delete—সবই POST দিয়ে হয় (আলাদা URL দিয়ে বোঝানো হয় কোনটা edit আর কোনটা delete)।
+
+-JS fetch() / API (বা DRF): 
+এখানে GET, POST, PUT, PATCH, DELETE সব মেথড সরাসরি আসে।
+
+
+-Traditional Django request flow: 
+
+Browser-User visits /tasks/ or submits a form
+
+urls.py-Finds which view should handle the URL
+
+views.py-Controls the request and response
+
+models.py-Database operations
+
+forms.py-Input and validation
+
+templates/-HTML pages displayed to the user
+
+HTML Response → Browser
+
+
+১. যেকোনো View-এর ৪-ধাপের মাস্টার ফর্মুলা
+
+তুমি FBV লেখো বা CBV, ভেতরে সবসময় এই ৪টি ধাপই ঘটে:
+
+-Input নেওয়া: URL থেকে (slug/id), সার্চ বার থেকে (request.GET), অথবা সাবমিট করা ডেটা থেকে (request.POST / request.FILES)।
+
+-DB থেকে ডেটা আনা / চেক করা: অবজেক্ট আছে কি না (get_object_or_404) বা ইউজারের পারমিশন আছে কি না।
+
+-Action / Validation: ফর্ম ভ্যালিড হলে DB-তে save() বা delete() করা।
+
+Response দেওয়া:
+
+-ডেটা দেখাতে হলে → render(request, "template.html", context)
+-ডেটা সেভ/আপডেট/ডিলিট সফল হলে → redirect("...") (যাতে পেজ রিফ্রেশ দিলে ডাবল সাবমিট না হয়)
+
+
+
+
+২. স্টাইল A: Function-Based View (FBV) লেখার কঙ্কাল
+
+নিজে কাস্টম লজিক লিখতে চাইলে এই ২টি প্যাটার্ন জানলেই ১০০% কাজ শেষ:
+
+প্যাটার্ন ১: শুধু ডেটা দেখানো (GET — যেমন লিস্ট বা ডিটেইল পেজ)
+
+তোমার views.py-এর post_list-এর মতো:
+
+
+
+def my_read_view(request, slug=None):
+    # ধাপ ১: Query param নাও (যদি সার্চ/ফিল্টার থাকে)
+    q = request.GET.get("q", "")
+
+    # ধাপ ২: DB থেকে ডেটা আনো
+    items = Post.objects.filter(status="published")
+    if q:
+        items = items.filter(title__icontains=q)
+
+    # ধাপ ৩ ও ৪: context বানিয়ে HTML রেন্ডার করো
+    context = {"items": items, "query": q}
+    return render(request, "blog/my_template.html", context)
+
+
+Question: 
+what does request.GET.get means ?
+
+-প্রথম GET (request.GET): এটা একটা dictionary, যেখানে URL-এর ? এর পরের সব ডেটা থাকে।
+যেমন: /posts/?q=django হলে request.GET মানে {"q": "django"}।
+
+-দ্বিতীয় get (.get("q", "")): এটা Python dictionary-র মেথড। এটি dictionary থেকে "q" key-এর মান বের করে আনে। যদি URL-এ q না থাকে, তাহলে error না দিয়ে ডিফল্ট হিসেবে খালি স্ট্রিং "" দেয়।
+
+
+
+
+প্যাটার্ন ২: ডেটা নেওয়া ও বদলানো (GET + POST — Create / Update)
+
+তোমার views.py-এর comment_add-এর মতো:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

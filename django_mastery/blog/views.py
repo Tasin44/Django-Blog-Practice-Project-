@@ -5,10 +5,25 @@
   • CBV (ক্লাস): Detail/Create/Update/Delete — DRF-এর generic view-এর HTML সংস্করণ
 
 মনে রাখার ম্যাপিং:
-  ListAPIView   → ListView          RetrieveAPIView → DetailView
-  CreateAPIView → CreateView        UpdateAPIView   → UpdateView
-  serializer_class → form_class     perform_create  → form_valid
-  permission_classes → LoginRequiredMixin / UserPassesTestMixin
+
+    DRF (API) View	                    Django (Traditional) View
+
+    ListAPIView	                        ListView
+    RetrieveAPIView	                    DetailView
+    CreateAPIView	                    CreateView
+    UpdateAPIView	                    UpdateView
+    DestroyAPIView	                    DeleteView
+    serializer_class	                form_class
+    perform_create()	                form_valid()
+    perform_update()	                form_valid()
+    permission_classes	                LoginRequiredMixin / UserPassesTestMixin
+    queryset	                        queryset / model
+    get_queryset()          	        get_queryset()
+    get_object()	                    get_object()
+
+Remember the main difference:
+    Django CBV: Mainly handles HTML pages using Templates and Forms.
+    DRF Views: Handles API requests and returns JSON using Serializers.
 """
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
