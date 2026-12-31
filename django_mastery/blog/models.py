@@ -159,6 +159,12 @@ class Post(models.Model):
         # অবজেক্টের "ক্যানোনিকাল URL"। CreateView/UpdateView সেভের পর
         # অটো এখানে redirect করে; টেমপ্লেটে {{ post.get_absolute_url }}-ও চলে।
         return reverse("blog:post_detail", kwargs={"slug": self.slug})
+        '''
+        what does 'blog:post_detail' means:
+
+                blog → app_name = "blog" (অ্যাপের নাম / namespace)
+                post_detail → ওই URL-এর name="post_detail" (URL-এর ডাকনাম)
+        '''
 
 
 class Comment(models.Model):
