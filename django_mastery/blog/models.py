@@ -165,7 +165,21 @@ class Post(models.Model):
                 blog → app_name = "blog" (অ্যাপের নাম / namespace)
                 post_detail → ওই URL-এর name="post_detail" (URL-এর ডাকনাম)
         '''
+        '''
+        why we use reverse():
+        reverse() ব্যবহার করা বাধ্যতামূলক না — চাইলে তুমি সরাসরি এভাবেও লিখতে পারতে:
 
+            return f"/post/{self.slug}/"
+
+            তবে reverse() ব্যবহার করি কেন?
+
+            কারণ URL hardcode না করার জন্য। ভবিষ্যতে যদি urls.py-তে "post/<slug:slug>/" বদলে "article/<slug:slug>/" করো:
+            
+            reverse("blog:post_detail", ...) দিলে কোড ভাঙবে না, অটো নতুন URL নেবে।
+
+            
+            কিন্তু f"/post/{self.slug}/" লিখে রাখলে সব জায়গায় 404 Error আসবে যদি না article বসাই এখানে 
+        '''
 
 class Comment(models.Model):
     """পোস্টের কমেন্ট — reverse FK-র উদাহরণ (post.comments.all())।"""
