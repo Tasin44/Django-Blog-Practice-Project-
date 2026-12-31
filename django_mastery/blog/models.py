@@ -17,7 +17,7 @@ from django.utils.text import slugify
 class Category(models.Model):
     """পোস্টের ক্যাটাগরি — একটি ক্যাটাগরিতে অনেক পোস্ট (One-to-Many-র "এক" পাশ)।"""
 
-    name = models.CharField(max_length=100, verbose_name="নাম")  # VARCHAR(100)
+    name = models.CharField(max_length=100, verbose_name="Name")  # VARCHAR(100)
     # SlugField: URL-বান্ধব টেক্সট (ছোট হাতের অক্ষর, সংখ্যা, হাইফেন)।
     # unique=True → DB ইউনিক ইনডেক্স; একই slug দুইবার হলে IntegrityError
     slug = models.SlugField(unique=True, allow_unicode=True)
@@ -54,8 +54,8 @@ class Post(models.Model):
     class Status(models.TextChoices):
         # TextChoices = টাইপ-নিরাপদ enum। DB-তে "draft" সেভ হয়, UI-তে "খসড়া" দেখায়।
         # ব্যবহার: Post.Status.DRAFT; ফর্মে অটো dropdown হয়
-        DRAFT = "draft", "খসড়া"
-        PUBLISHED = "published", "প্রকাশিত"
+        DRAFT = "draft", "Draft"
+        PUBLISHED = "published", "Published"
 
     # ── সম্পর্ক (Relations) ──────────────────────────────────
     # ForeignKey = Many-to-One। ইউজার মুছলে তার পোস্টও মুছবে (CASCADE)।
@@ -64,7 +64,7 @@ class Post(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="posts",  # উল্টো দিকের নাম: user.posts.all() → ঐ ইউজারের সব পোস্ট
-        verbose_name="লেখক",
+        verbose_name="Author",
     )
     # SET_NULL: ক্যাটাগরি মুছে গেলে পোস্ট থাকবে, শুধু category=None হবে।
     # SET_NULL দিলে null=True বাধ্যতামূলক।
@@ -74,11 +74,11 @@ class Post(models.Model):
         null=True,
         blank=True,            # ফর্মে ক্যাটাগরি ছাড়াও সেভ করা যাবে
         related_name="posts",  # category.posts.all()
-        verbose_name="ক্যাটাগরি",
+        verbose_name="Category",
     )
     # ManyToManyField → Django মাঝে blog_post_tags join টেবিল নিজে বানায়।
     # post.tags.add(tag) / post.tags.all() দিয়ে ব্যবহার হয়।
-    tags = models.ManyToManyField(Tag, blank=True, related_name="posts", verbose_name="ট্যাগ")
+    tags = models.ManyToManyField(Tag, blank=True, related_name="posts", verbose_name="Tags")
 
     '''
     আলাদা PostTag টেবিলটা তোমাকে আর হাতে লিখতে হয় না, Django ভেতরে ভেতরে নিজেই সেই join table-টা বানিয়ে দেয়। ফলে একটা পোস্টে যত খুশি তত ট্যাগ দেওয়া যায়।
@@ -101,14 +101,14 @@ class Post(models.Model):
 
 
     # ── সাধারণ ফিল্ড ─────────────────────────────────────────
-    title = models.CharField(max_length=200, verbose_name="শিরোনাম")
+    title = models.CharField(max_length=200, verbose_name="Title")
     # slug ইউনিক — URL-এ আইডির বদলে পড়ার-উপযোগী ঠিকানা: /post/my-first-post/
     slug = models.SlugField(unique=True, allow_unicode=True, blank=True)
-    body = models.TextField(verbose_name="মূল লেখা")  # দৈর্ঘ্য-সীমাহীন টেক্সট
+    body = models.TextField(verbose_name="Body")  # দৈর্ঘ্য-সীমাহীন টেক্সট
     # ImageField: ফাইল MEDIA_ROOT/covers/-এ সেভ হয়, DB-তে শুধু পাথ থাকে। Pillow লাগে।
-    cover = models.ImageField(upload_to="covers/", blank=True, verbose_name="কভার ছবি")
+    cover = models.ImageField(upload_to="covers/", blank=True, verbose_name="Cover Image")
     status = models.CharField(
-        max_length=10, choices=Status.choices, default=Status.DRAFT, verbose_name="অবস্থা"
+        max_length=10, choices=Status.choices, default=Status.DRAFT, verbose_name="Status"
     )
     views_count = models.PositiveIntegerField(default=0)  # F() এক্সপ্রেশন দিয়ে বাড়াব
 
@@ -190,7 +190,7 @@ class Comment(models.Model):
         related_name="comments",    # post.comments.all() — ডিফল্ট হতো comment_set
     )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    body = models.TextField(verbose_name="মন্তব্য")
+    body = models.TextField(verbose_name="Comment")
     # মডারেশন ফ্ল্যাগ: admin থেকে approve করার আগে কমেন্ট লুকানো রাখা যায়
     active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

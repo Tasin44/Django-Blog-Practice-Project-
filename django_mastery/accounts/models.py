@@ -15,9 +15,9 @@ class Profile(models.Model):
         on_delete=models.CASCADE,  # ইউজার মুছলে প্রোফাইলও মুছবে
         related_name="profile",
     )
-    bio = models.TextField(blank=True, verbose_name="পরিচিতি")  # blank=True → ফর্মে খালি রাখা অনুমোদিত
-    avatar = models.ImageField(upload_to="avatars/", blank=True, verbose_name="ছবি")
+    bio = models.TextField(blank=True, verbose_name="Bio")  # blank=True → ফর্মে খালি রাখা অনুমোদিত
+    avatar = models.ImageField(upload_to="avatars/", blank=True, verbose_name="Avatar")
     website = models.URLField(blank=True)  # URL ভ্যালিডেশনসহ CharField
 
     def __str__(self):
-        return f"{self.user.username}-এর প্রোফাইল"
+        return f"{self.user.username}'s Profile"

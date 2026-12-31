@@ -36,13 +36,13 @@ class PostAdmin(admin.ModelAdmin):
     # bulk action: তালিকায় চেকবক্স দিয়ে বেছে একসাথে কাজ
     actions = ["make_published", "make_draft"]
 
-    @admin.action(description="নির্বাচিত পোস্ট প্রকাশ করো")
+    @admin.action(description="Publish selected posts")
     def make_published(self, request, queryset):
         # queryset.update() = এক SQL-এ bulk আপডেট (দ্রুত; তবে save()/signal চলে না)
         updated = queryset.update(status=Post.Status.PUBLISHED)
-        self.message_user(request, f"{updated}টি পোস্ট প্রকাশিত হয়েছে।")
+        self.message_user(request, f"{updated} post(s) published.")
 
-    @admin.action(description="নির্বাচিত পোস্ট খসড়ায় ফেরত নাও")
+    @admin.action(description="Move selected posts to draft")
     def make_draft(self, request, queryset):
         queryset.update(status=Post.Status.DRAFT)
 
