@@ -12,7 +12,7 @@ class CommentInline(admin.TabularInline):
     """পোস্ট এডিট পেজের ভেতরেই কমেন্টের তালিকা/এডিট (StackedInline দিলে বড় ফর্ম হয়)।"""
 
     model = Comment
-    extra = 0          # কয়টা বাড়তি খালি ফর্ম দেখাবে — ০ মানে শুধু বিদ্যমানগুলো
+    extra = 1          # কয়টা বাড়তি খালি ফর্ম দেখাবে — ০ মানে শুধু বিদ্যমানগুলো
     readonly_fields = ["created_at"]
 
 
